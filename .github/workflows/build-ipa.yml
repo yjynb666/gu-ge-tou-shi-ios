@@ -1,0 +1,19 @@
+name: Build unsigned IPA
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          unzip -o gu-ge-tou-shi-ios.zip
+          cd gu-ge-tou-shi-ios
+          xcodebuild -project GuGeTouShi.xcodeproj -scheme GuGeTouShi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/GuGeTouShi.app Payload/
+          zip -r GuGeTouShi-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GuGeTouShi-unsigned-ipa
+          path: gu-ge-tou-shi-ios/GuGeTouShi-unsigned.ipa
